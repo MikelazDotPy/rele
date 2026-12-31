@@ -10,6 +10,8 @@ import time
 import tomllib
 from pathlib import Path
 
+from . import ROOT
+
 CONFIG = Path(os.getenv("XDG_CONFIG_HOME") or Path.home() / ".config")
 USER_DIR = CONFIG / "systemd/user"
 SYSTEM_DIR = Path("/etc/systemd/system")
@@ -266,7 +268,7 @@ def register(slug, title, directory, command):
 
 def suggestions(known):
     """Offer local entry points on demand. Never import or run discovered code."""
-    roots = {Path(__file__).resolve().parent.parent}
+    roots = {ROOT.parent}
     if shutil.which("xdg-user-dir"):
         desktop = Path(run(["xdg-user-dir", "DESKTOP"]).strip())
         if desktop.is_absolute() and desktop != Path.home():
@@ -275,7 +277,7 @@ def suggestions(known):
     for root in roots:
         for folder in root.glob("*"):
             if (folder.name.startswith(".") or folder.is_symlink() or not folder.is_dir()
-                    or str(folder) in known or folder == Path(__file__).resolve().parent):
+                    or str(folder) in known or folder == ROOT):
                 continue
             command = ""
             for entry in ("main.py", "bot.py", "app.py"):

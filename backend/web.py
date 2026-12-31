@@ -8,9 +8,10 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from catalog import Catalog
-from interface import ROOT, document
-import services as sd
+from . import FRONTEND, LAUNCHER, ROOT
+from . import services as sd
+from .catalog import Catalog
+from .interface import document
 
 SERVICE = "rele.service"
 UNIT_MARK = "# Managed by Rele install-web\n"
@@ -20,7 +21,7 @@ def install(port):
     folder = sd.USER_DIR
     folder.mkdir(parents=True, exist_ok=True)
     file = folder / SERVICE
-    contents = sd.unit_text("Реле", str(ROOT), f"./rele serve --port {port}")
+    contents = sd.unit_text("Реле", str(ROOT), f"./{LAUNCHER.relative_to(ROOT)} serve --port {port}")
     contents = UNIT_MARK + contents.replace("Type=exec\n", "Type=exec\nRestart=on-failure\nRestartSec=3\nUMask=0077\n")
     if file.is_symlink() or (file.exists() and not file.read_text().startswith(UNIT_MARK)):
         raise ValueError(f"Файл {file} уже занят другой службой")
@@ -110,7 +111,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self.allowed():
             return self.send(403)
         if self.path == "/favicon.ico":
-            return self.send(200, (ROOT / "icon.svg").read_bytes(), "image/svg+xml")
+            return self.send(200, (FRONTEND / "icon.svg").read_bytes(), "image/svg+xml")
         if self.path.partition("?")[0] != "/":
             return self.send(404)
         key = secrets.token_urlsafe(32)

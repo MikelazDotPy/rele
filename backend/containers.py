@@ -9,7 +9,7 @@ import threading
 import time
 from pathlib import Path
 
-from services import ACTIONS
+from .services import ACTIONS
 
 SOCKET = "/run/docker.sock"
 

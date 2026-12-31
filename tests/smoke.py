@@ -4,8 +4,8 @@ import time
 import uuid
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import services as sd
-from catalog import Catalog
+from backend import services as sd
+from backend.catalog import Catalog
 
 def smoke():
     slug = "qa-" + uuid.uuid4().hex[:12]

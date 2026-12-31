@@ -4,8 +4,8 @@ import threading
 import time
 from pathlib import Path
 
-import services as sd
-from containers import Engine
+from . import services as sd
+from .containers import Engine
 
 
 class Catalog:

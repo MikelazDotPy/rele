@@ -1,15 +1,16 @@
 """One private WebKit view. No web server or remote navigation."""
 import json
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import gi
 gi.require_version("Gtk", "3.0")
 gi.require_version("WebKit2", "4.1")
 from gi.repository import Gio, GLib, Gtk, WebKit2
 
-from catalog import Catalog
-
-from interface import ROOT, document
+from . import FRONTEND, LAUNCHER
+from .catalog import Catalog
+from .interface import document
 
 APP = "local.rele.Manager"
 
@@ -18,13 +19,13 @@ def install():
     folder = Path(GLib.get_user_data_dir()) / "applications"
     folder.mkdir(parents=True, exist_ok=True)
     file = folder / (APP + ".desktop")
-    exe = str(ROOT / "rele").replace("%", "%%").replace('"', '\\"')
+    exe = str(LAUNCHER).replace("%", "%%").replace('"', '\\"')
     file.write_text(f"""[Desktop Entry]
 Type=Application
 Name=Реле
 Comment=Управление проектами, службами и контейнерами
 Exec="{exe}"
-Icon={ROOT}/icon.svg
+Icon={FRONTEND}/icon.svg
 Terminal=false
 Categories=System;Monitor;
 StartupWMClass={APP}
@@ -38,7 +39,7 @@ class Window(Gtk.ApplicationWindow):
         super().__init__(application=app, title="Реле")
         self.set_default_size(1200, 780)
         self.set_size_request(740, 490)
-        self.set_icon_from_file(str(ROOT / "icon.svg"))
+        self.set_icon_from_file(str(FRONTEND / "icon.svg"))
         self.catalog = Catalog()
         self.pool = ThreadPoolExecutor(max_workers=3)
         self.closed = False

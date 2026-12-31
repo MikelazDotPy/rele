@@ -7,10 +7,10 @@ import threading
 import unittest
 from unittest.mock import patch
 
-from catalog import Catalog
-from interface import document
-from services import project_folder
-from web import Server
+from backend.catalog import Catalog
+from backend.interface import document
+from backend.services import project_folder
+from backend.web import Server
 
 
 class WebTest(unittest.TestCase):
@@ -52,7 +52,7 @@ class WebTest(unittest.TestCase):
 
     def test_reject_foreign_requests(self):
         self.assertEqual(self.fetch(Host="other.local")[0], 403)
-        with patch("web.same_user", return_value=False):
+        with patch("backend.web.same_user", return_value=False):
             self.assertEqual(self.fetch()[0], 403)
         msg = {"method":"snapshot","params":{}}
         for changes in ({"Origin":"https://other.invalid"}, {"Content-Type":"text/plain"},
@@ -70,7 +70,7 @@ class DirectoryTest(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="Реле тест ") as d:
             c = Catalog()
             c.known["user:demo.service"] = {"path":d}
-            with patch("services.run") as run:
+            with patch("backend.services.run") as run:
                 c.request("open_folder", {"key":"user:demo.service","path":"/tmp"})
                 run.assert_called_once_with(["/usr/bin/gio", "open",Path(d).as_uri()])
                 with self.assertRaises(ValueError):

@@ -9,9 +9,8 @@ import threading
 import unittest
 from unittest.mock import patch
 
-import services
-import containers
-from catalog import Catalog
+from backend import containers, services
+from backend.catalog import Catalog
 
 
 class Units(unittest.TestCase):

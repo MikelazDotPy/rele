@@ -3,7 +3,10 @@ import argparse
 from pathlib import Path
 import sys
 
-from services import register
+# Make the checkout importable even when launched from another project.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from backend.services import register
 
 
 def main():
@@ -23,15 +26,15 @@ def main():
     if args.action == "add":
         print(register(args.id, args.name or args.id, args.dir, args.exec))
     elif args.action in ("serve", "install-web"):
-        from web import install, serve
+        from backend.web import install, serve
         if not 1024 <= args.port <= 65535:
             parser.error("Укажите порт от 1024 до 65535")
         (serve if args.action == "serve" else install)(args.port)
     elif args.action == "install":
-        from desktop import install
+        from backend.desktop import install
         install()
     else:
-        from desktop import launch
+        from backend.desktop import launch
         launch()
 
 
