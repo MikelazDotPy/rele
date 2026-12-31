@@ -1,0 +1,17 @@
+# Выберите нужные записи и подставьте имена существующих юнитов и контейнеров.
+# Путь по умолчанию — ~/.config/rele/projects.toml.
+
+[project."user:rele-worker.service"]
+name = "Обработчик задач"
+pin = true
+
+[project."system:redis-server.service"]
+name = "Локальный Redis"
+
+[project."docker:demo-db"]
+name = "База данных"
+project = true
+
+# Скрыть компонент Compose с главного экрана, оставив в «Контейнерах».
+[project."docker:demo-cache"]
+project = false

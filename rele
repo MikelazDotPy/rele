@@ -1,0 +1,42 @@
+#!/usr/bin/python3
+import argparse
+from pathlib import Path
+import sys
+
+from services import register
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Реле · локальная панель проектов")
+    commands = parser.add_subparsers(dest="action")
+    add = commands.add_parser("add", help="Создать пользовательскую службу без запуска")
+    add.add_argument("id")
+    add.add_argument("--name", help="Название проекта")
+    add.add_argument("--dir", default=str(Path.cwd()), help="Рабочая папка")
+    add.add_argument("--exec", required=True, help="Команда запуска без shell")
+    commands.add_parser("install", help="Добавить ярлык в меню приложений")
+    for command, desc in (("serve", "Открыть доступ через localhost"),
+                          ("install-web", "Установить и запустить службу веб-панели")):
+        sub = commands.add_parser(command, help=desc)
+        sub.add_argument("--port", type=int, default=1111)
+    args = parser.parse_args()
+    if args.action == "add":
+        print(register(args.id, args.name or args.id, args.dir, args.exec))
+    elif args.action in ("serve", "install-web"):
+        from web import install, serve
+        if not 1024 <= args.port <= 65535:
+            parser.error("Укажите порт от 1024 до 65535")
+        (serve if args.action == "serve" else install)(args.port)
+    elif args.action == "install":
+        from desktop import install
+        install()
+    else:
+        from desktop import launch
+        launch()
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as e:
+        sys.exit(str(e))
